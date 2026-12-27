@@ -73,12 +73,13 @@ button:disabled{opacity:.35;text-decoration:line-through}.two{display:flex;gap:8
 @media (prefers-reduced-motion:reduce){#sui>i{display:none}}
 @media (orientation:portrait){#spd{left:12px;right:auto;bottom:auto;top:calc(6vh + 62px);transform:none;text-align:left}#speed{font-size:34px}}
 #story::before,#story::after{background:rgba(0,0,0,.985)}
+#shop{display:none;position:absolute;left:0;right:0;bottom:12px;padding:0 14px;z-index:5}#shop .pick{margin:0 auto}
 </style>
 </head>
 <body>
 <canvas id="gl"></canvas>
 <div id="story" class="layer"><div id="sui"></div><button id="sskip">Skip story</button></div>
-<div id="drive" class="layer"><div id="obj"></div><div id="stars"></div><canvas id="map" width="140" height="140"></canvas><button id="skip">Skip drive</button><div id="sub"></div><div id="spd"><span id="speed">0</span><small>km/h</small></div>
+<div id="drive" class="layer"><div id="obj"></div><div id="stars"></div><canvas id="map" width="140" height="140"></canvas><button id="skip">Skip drive</button><div id="shop"><div class="pick"><b>Last chance for flowers. What will you do?</b><button id="flowerYes">Get flowers for her<span class="bonus">+10 ❤</span></button><button id="flowerNo">Just continue driving</button></div></div><div id="sub"></div><div id="spd"><span id="speed">0</span><small>km/h</small></div>
 <div class="pad" style="left:14px"><button data-k="left" aria-label="Left">◀</button><button data-k="right" aria-label="Right">▶</button></div>
 <div class="pad" style="right:14px"><button data-k="back" aria-label="Brake">▼</button><button data-k="go" aria-label="Go">▲</button></div></div>
 <div id="meter">RELATIONSHIP <span id="pct">0%</span><div><i></i></div></div><div id="flash"></div>
@@ -4016,7 +4017,7 @@ return(parent,scale,x,y,z,turn,riders)=>{if(!kit)build();const k=kit,g=new THREE
 <script>/* The city: City.drive(spot,done,ride) is the drive to her house. ride 0 = i20, 1 = Access.
    ROUTE is the way there (x,z corners). BOARDS are the billboards along it. */
 const City=(()=>{
-let scene,cam,sun,car,cars2,wheel,her,beam,arrow,sign,target=null,done=null,ride=0,leg=0,hop=0,traffic=[],boxes=[],evade=0,grace=0,keys={},last=0,built=false;
+let scene,cam,sun,car,cars2,wheel,her,beam,arrow,sign,target=null,done=null,ride=0,leg=0,hop=0,stop=0,flowers=false,traffic=[],boxes=[],evade=0,grace=0,keys={},last=0,built=false;
 const P={x:0,z:-30,h:0,v:0},T=14,ROADS=[-112,-56,0,56,112];
 const ROUTE=[[0,56],[-112,56],[-112,112],[112,112],[112,-84]];
 /* big text, small text, colours, x, z, driver's heading, kind (0 = roadside, 1 = over the road) */
@@ -4068,6 +4069,17 @@ function palms(spots){const leaf=new THREE.PlaneGeometry(1,5.6,2,6);leaf.transla
  spots.forEach(([x,z],i)=>{const a=i*2.1,s=.9+(i*37%10)/28;o.rotation.set(0,a,0);o.position.set(x,0,z);o.scale.setScalar(s);o.updateMatrix();Tm.setMatrixAt(i,o.matrix);
   for(let j=0;j<9;j++){o.rotation.set(0,a+j*.698,0);o.position.set(x+Math.cos(a)*1.3*s,10*s,z-Math.sin(a)*1.3*s);o.updateMatrix();L.setMatrixAt(i*9+j,o.matrix)}});
  L.castShadow=Tm.castShadow=true;L.frustumCulled=Tm.frustumCulled=false;scene.add(L,Tm)}
+/* the flower shop just before her house */
+const SHOP=-66;
+function flowerShop(x,z){const g=new THREE.Group(),wall=flat(0xffd3e2),wood=flat(0x8a5638),col=[0xff2e63,0xffc83d,0xffffff,0xff8a3d,0xc77dff,0xff6fae],leaf=flat(0x3f9a54);
+ cube(g,7.4,.3,5,flat(0xe8dccb),0,.15,0);cube(g,7,4.2,.3,wall,0,2.3,-2);[-3.4,3.4].forEach(k=>cube(g,.3,4.2,3.2,wall,k,2.3,-.5));cube(g,7.4,.35,4.2,flat(0xd94f86),0,4.5,-.4);cube(g,6.4,1.1,.8,wood,0,.85,.4);
+ for(let i=0;i<8;i++){const s=cube(g,.92,.1,2,flat(i%2?0xffffff:0xff2e93),-3.22+i*.92,3.85,1.9);s.rotation.x=.42}
+ const sign=solid(g,new THREE.PlaneGeometry(6.8,1.55),boardFace('FLOWERS','For your babe','#ff2e93','#fff'),0,5.55,.6);cube(g,7,1.75,.2,wood,0,5.55,.46);sign.castShadow=false;
+ const ball=new THREE.SphereGeometry(.2,12,9),mats=col.map(c=>flat(c,{roughness:.6}));
+ const bunch=(px,py,pz,k)=>{const b=solid(g,new THREE.CylinderGeometry(.42,.32,.75,14),flat([0x5a88c8,0xd8d3c8,0xc8663a][k%3]),px,py+.37,pz);const l=solid(g,new THREE.SphereGeometry(.45,12,9),leaf,px,py+.85,pz);l.scale.y=.7;
+  for(let i=0;i<11;i++){const a=i*2.4,r=.42*Math.sqrt(i/11);const o=solid(g,ball,mats[k%6],px+Math.cos(a)*r*1.1,py+1.2-r*.35+(i%3)*.05,pz+Math.sin(a)*r*1.1);o.castShadow=false}};
+ [-2.5,-1.25,0,1.25,2.5].forEach((k,i)=>bunch(k,.3,2.0,i));[-2.4,-.8,.8,2.4].forEach((k,i)=>bunch(k,1.4,.4,i+2));
+ cube(g,5.6,.12,.5,new THREE.MeshBasicMaterial({color:0xfff1c0}),0,4.2,.2);g.position.set(x,0,z);g.rotation.y=-Math.PI/2;scene.add(g)}
 function bigWheel(x,z){const g=new THREE.Group(),m=new THREE.MeshBasicMaterial({color:0xffe6a8,fog:false}),st=flat(0xd8cfe8);g.position.set(x,18,z);wheel=new THREE.Group();g.add(wheel);
  [15,13.6].forEach(r=>wheel.add(new THREE.Mesh(new THREE.TorusGeometry(r,.16,8,60),m)));
  for(let i=0;i<14;i++){const a=i/14*Math.PI*2,s=new THREE.Mesh(new THREE.BoxGeometry(.12,14.4,.12),st);s.position.set(Math.sin(a)*7.2,Math.cos(a)*7.2,0);s.rotation.z=-a;wheel.add(s);
@@ -4094,8 +4106,8 @@ function build(){
    put(scene,name,s,bx+dx,0,bz+dz,face,tints[(n*3)%tints.length]);block(bx+dx,bz+dz,kind===homes?13:14)}
   put(scene,'tree-small',9,bx,0,bz)}
  cars2=[i20(scene,1.45,0,.06,-30,0),access(scene,1.75,0,.06,-30,0,'him')];car=cars2[0];
- BOARDS.forEach(board);bigWheel(30,156);
- const ps=[];for(let k=-118;k<=118;k+=13)if(![-46,2,52].some(b=>k-b<9&&b-k<30)){ps.push([k,121.5])}for(let k=-112;k<=100;k+=14)if(![72,-30].some(b=>b-k<9&&k-b<30))ps.push([121.5,k]);palms(ps);
+ BOARDS.forEach(board);bigWheel(30,156);flowerShop(123.2,SHOP);
+ const ps=[];for(let k=-118;k<=118;k+=13)if(![-46,2,52].some(b=>k-b<9&&b-k<30)){ps.push([k,121.5])}for(let k=-112;k<=100;k+=14)if(![72,-30].some(b=>b-k<9&&k-b<30)&&Math.abs(k-SHOP)>9)ps.push([121.5,k]);palms(ps);
  const hump=flat(0xf2c63a),dark=flat(0x1c1a20);BUMPS.forEach(([ax,rd,at])=>{const g=new THREE.Group();for(let i=0;i<8;i++){const b=solid(g,new THREE.CylinderGeometry(.75,.75,1.42,14),i%2?hump:dark,-5+i*1.42,-.42,0);b.rotation.z=Math.PI/2}g.position.set(ax==='z'?rd:at,0,ax==='z'?at:rd);if(ax==='x')g.rotation.y=Math.PI/2;scene.add(g)});
  const moo=cow(-28,113.6,2.4);cow(30,109.6,-1);boxes.push([-30.2,-25.8,111.6,115.6],[27.8,32.2,107.6,111.6]);
  her=makeHuman(false);scene.add(her);her.traverse(o=>{if(o.isMesh)o.castShadow=true});
@@ -4112,13 +4124,20 @@ function open(){App.show('drive');keys={};P.v=0;last=0;App.loop(loop)}
 function start(){Object.assign(P,{x:0,z:-30,h:0,v:0,t:0,said:0});cam&&cam.position.set(0,8,-44)}
 function drive(spot,cb,kind){
  if(!built){build();start()}
- ride=kind?1:0;cars2.forEach((o,i)=>o.visible=i===ride);car=cars2[ride];leg=0;hop=0;target=spot;done=cb;
+ ride=kind?1:0;cars2.forEach((o,i)=>o.visible=i===ride);car=cars2[ride];leg=0;hop=0;stop=0;flowers=false;target=spot;done=cb;
  beam.visible=arrow.visible=true;her.visible=false;beam.position.set(spot.x,13,spot.z);her.position.set(spot.x,0,spot.z);
  if(sign)scene.remove(sign);sign=textSprite(spot.name);sign.position.set(spot.x,10,spot.z);scene.add(sign);
  open()}
-function finish(){const cb=done;done=null;Sound.quiet();App.stop();Sound.win();cb()}
+function finish(){const cb=done;done=null;Sound.quiet();App.stop();Sound.win();cb(flowers)}
+/* stop: 0 = not asked yet, 1 = asking now, 2 = answered */
+function askFlowers(then){stop=1;keys={};P.v=0;Sound.quiet();$('shop').style.display='block';
+ const pick=yes=>{if(stop!==1)return;$('shop').style.display='none';stop=2;flowers=yes;beam.visible=sign.visible=arrow.visible=true;if(yes){Sound.coin();toast('Relationship +10 ❤')}if(then)then()};
+ $('flowerYes').onclick=()=>pick(true);$('flowerNo').onclick=()=>pick(false)}
 function loop(now){
  const d=Math.min(.05,last?(now-last)/1000:.016);last=now;fit(cam);
+ if(stop===1){keys={};P.v=0;$('speed').textContent=0;const tall=innerHeight>innerWidth;beam.visible=sign.visible=arrow.visible=false;
+  const to=tall?V(103,6.5,SHOP+6):V(109,5.5,SHOP+5);if(cam.position.distanceTo(to)>60)cam.position.copy(to);cam.position.lerp(to,1-Math.pow(.02,d));cam.lookAt(123,tall?-1:1,SHOP);sun.position.set(90,40,SHOP+25);sun.target.position.set(118,0,SHOP);R.render(scene,cam);return}
+ if(!stop&&P.z<SHOP+5&&P.z>SHOP-7&&Math.abs(P.x-112)<11){askFlowers();return}
  P.v+=((keys.go?32:0)-(keys.back?28:0))*d;P.v*=Math.pow(keys.go||keys.back?.55:.18,d);P.v=Math.max(-12,Math.min(ride?29:32,P.v));
  const steer=(keys.left?1:0)-(keys.right?1:0);
  P.h+=steer*(ride?2.4:2)*d*Math.max(-1,Math.min(1,P.v/7));
@@ -4158,7 +4177,7 @@ function loop(now){
  R.render(scene,cam);
  if(target&&Math.hypot(target.x-P.x,target.z-P.z)<6.5)finish();
 }
-return{drive(s,cb,k){if(built)start();drive(s,cb,k)},cancel(){done=null;Sound.quiet()},state:P,peek:()=>({scene,cam,traffic}),skip(){if(done)finish()}};
+return{drive(s,cb,k){if(built)start();drive(s,cb,k)},cancel(){done=null;stop=0;$('shop').style.display='none';Sound.quiet()},state:P,peek:()=>({scene,cam,traffic}),skip(){if(!done||stop===1)return;stop===2?finish():askFlowers(finish)}};
 })();
 </script>
 <script>/* The whole story. Spoken lines are easy to edit. */
@@ -4235,7 +4254,7 @@ const RIDDLE_OK=/pars[ie]+[kc]/i;   // accepts "Parsik", "parsik hill", "Parsec"
 const PLACE='Parsik Hill';
 const REWARD='₹4,000';
 // ===========================
-const KEY='sunshine4',NEW=()=>({stage:0,love:0,act:'',perfect:false,ride:0,recs:[],snaps:[]});
+const KEY='sunshine4',NEW=()=>({stage:0,love:0,act:'',perfect:false,ride:0,flowers:false,recs:[],snaps:[]});
 let S=NEW(),timer=0,raf=0;
 /* Back works by replaying: every tap in a scene is recorded, then the scene is replayed without the last one */
 let run=0,replay=[],rec=[],clip=null;
@@ -4313,7 +4332,7 @@ async function morning(){
  homeStreet();const h=human(true);h.position.set(-1.5,0,1.5);holdPhone(h);i20(scene,1.95,7,.02,4.8,Math.PI/2);access(scene,1.95,-5.4,.02,3.6,.9,'');
  shot([14,9,20],[0,3,-6],true);shot([1,4.2,9.5],[-.5,2.7,1.5]);
  await say('Narrator','12:00. Outside his house.');
- await phone([[1,'Nikli kya?'],[0,'Nahi, abhi tak nahi'],[1,'Lene aau?'],[0,'Yes please 🥺']]);
+ await phone([[1,'Nikli kya?'],[0,'Nahi, abhi tak nahi'],[1,'Lene aau?'],[0,'Yes please 🥺']]);meter(10);
  await say('Pratik','Pata tha.')}
 async function driveToHer(){
  homeStreet();const car=i20(scene,1.95,-3.1,.02,4.6,.75),bike=access(scene,1.95,3.4,.02,5.4,-.55,'');shot([12,6,19],[0,.6,4],true);shot([.4,3.4,16.5],[0,-.3,4.6]);
@@ -4321,9 +4340,15 @@ async function driveToHer(){
  toast(S.ride?'Access selected. Helmet on, hero.':'i20 selected. Seatbelt on, hero.');sfx('coin');ui('');
  bike.visible=car.visible=false;const go=S.ride?access(scene,1.95,-3,.02,4.8,Math.PI/2,'him'):i20(scene,1.95,-3,.02,4.8,Math.PI/2);shot([4,3.2,15],[0,2,4.6],true);shot([8,3.4,14],[6,1.8,4.6]);
  const t0=performance.now();tick=t=>{const k=(t-t0)/2400;go.position.x=-3+34*k*k};await wait(2300);
- await input(done=>City.drive({x:112,z:-84,name:"BABE'S HOUSE"},done,S.ride))}
+ S.flowers=await input(done=>City.drive({x:112,z:-84,name:"BABE'S HOUSE"},done,S.ride))===true;
+ if(S.flowers)S.love=Math.min(100,S.love+10)}  // the +10 message already showed at the shop
+/* a bunch of flowers in someone's left hand */
+function bouquet(h){const e=h.userData.elbows[0],g=new THREE.Group(),add=(geo,c,x,y,z)=>{const m=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:c,roughness:.7}));m.position.set(x,y,z);m.castShadow=true;g.add(m);return m};
+ h.userData.arms[0].rotation.x=-.75;e.rotation.x=-1.75;add(new THREE.ConeGeometry(.3,.75,16,1,true),0xfff0e2,0,-.2,0).material.side=THREE.DoubleSide;add(new THREE.SphereGeometry(.27,14,10),0x3f9a54,0,-.55,0).scale.y=.6;
+ for(let i=0;i<15;i++){const a=i*2.4,r=.27*Math.sqrt(i/15);add(new THREE.SphereGeometry(.095,12,9),[0xff2e63,0xff6fae,0xffffff,0xff2e63,0xffc83d][i%5],Math.cos(a)*r*1.15,-.74+r*.4,Math.sin(a)*r*1.15)}
+ g.position.set(0,-.62,0);e.add(g);return g}
 async function herHouse(){
- homeStreet(true);const him=human(true);him.position.set(.5,0,2);holdPhone(him);const car=S.ride?access(scene,1.95,-3.4,.02,4.4,1.1,''):i20(scene,1.95,-5.4,.02,4.8,Math.PI/2);
+ homeStreet(true);const him=human(true);him.position.set(.5,0,2);holdPhone(him);const gift=S.flowers?bouquet(him):null;const car=S.ride?access(scene,1.95,-3.4,.02,4.4,1.1,''):i20(scene,1.95,-5.4,.02,4.8,Math.PI/2);
  shot([10,7,18],[-2,3,-6],true);shot([3,4.2,10],[0,2.7,1.5]);
  await say('Narrator',"Outside babe's house.");
  await phone([[1,'Kaha ho?'],[0,'5 min']]);
@@ -4331,7 +4356,7 @@ async function herHouse(){
  await say('Narrator','15 minutes later.');
  ui('');const her=human(false),t0=performance.now();him.rotation.y=2.2;u.head.rotation.y=0;shot([5,4.6,12],[1.5,2.4,0]);
  tick=t=>{const k=Math.min(1,(t-t0)/3000);her.position.set(3.4,0,-6+8*k);her.rotation.y=k<1?0:-1.35;walk(her,t,k<1?1:0);if(k===1)him.rotation.y=1.35};
- await wait(3200);shot([2,4,8],[2,2.8,2]);
+ await wait(3200);if(gift){him.userData.elbows[0].remove(gift);him.userData.arms[0].rotation.x=0;him.userData.elbows[0].rotation.x=-.12;bouquet(her)}shot([2,4,8],[2,2.8,2]);
  await say('Pratik','12 baje milna tha na?');
  await say('Prabhs','Sorry babe.');
  await say('Pratik','Kya karna hai?');
@@ -4423,7 +4448,7 @@ const STAGES=[morning,driveToHer,herHouse,reachMcd,order,songs,activity,quiz,rid
 function stopAll(){run++;replay=[];rec=[];City.cancel();App.stop();stopClip();Sound.music(true);hideFlash();advance=null;$('toast').style.display='none';$('sub').innerHTML='';$('modal').style.display='none'}
 async function go(stage,inputs){stopAll();const me=run;$('nav').className='on';
  S.stage=stage;S.recs[stage]=(inputs||[]).slice();Object.assign(S,S.snaps[stage]||{});replay=(inputs||[]).slice();
- for(;;){rec=[];S.snaps[S.stage]={love:S.love,act:S.act,perfect:S.perfect,ride:S.ride};if(!replay.length)S.recs[S.stage]=rec;save();cutscenes();
+ for(;;){rec=[];S.snaps[S.stage]={love:S.love,act:S.act,perfect:S.perfect,ride:S.ride,flowers:S.flowers};if(!replay.length)S.recs[S.stage]=rec;save();cutscenes();
   await STAGES[S.stage]();if(me!==run)return;replay=[];if(S.stage===STAGES.length-1)return;S.stage++}}
 function back(){const r=rec.slice();if(r.length)go(S.stage,r.slice(0,-1));else if(S.stage>0)go(S.stage-1,(S.recs[S.stage-1]||[]).slice(0,-1));else title()}
 function restart(){S=NEW();go(0)}
