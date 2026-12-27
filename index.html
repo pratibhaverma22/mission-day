@@ -4208,7 +4208,7 @@ function scooter(){const g=new THREE.Group();scene.add(g);
 </script>
 <script>// ===== EASY TO CHANGE =====
 /* file: the clip in the songs folder. stop: seconds before it cuts. With no file, Player 2 plays the song. */
-const SONGS=[{name:'Dandelions',file:'',stop:12},{name:'Song 2',file:'',stop:12},{name:'Song 3',file:'',stop:12}];
+const SONGS=[{name:'Song 1',file:'',stop:12},{name:'Song 2',file:'',stop:12},{name:'Song 3',file:'',stop:12}];
 /* a: number of the right option (first is 0). h: hint, or a list of hints. type: a typed answer that must match every pattern */
 const QUIZ=[
  {q:'What was the very first message I sent you in our chat?',o:['Hi','Bro','Kaun?','Good morning'],a:1,h:'So romantic. Not.'},
@@ -4346,7 +4346,7 @@ async function order(){
  meter(20);await flash('Congrats,<br>you fed her!','Mission passed')}
 /* one song: plays the clip and stops by itself, then Player 2 judges */
 function song(i){const s=SONGS[i];return input(done=>{
- const f=drawPanel(head('SONG '+(i+1)+' OF '+SONGS.length,s.name,s.file?'The song stops halfway. <b>You sing the rest.</b>':'Player 2 plays the song and stops halfway. <b>You sing the rest.</b>'),[],0);
+ const f=drawPanel(head('FINISH THE LINE',s.name,s.file?'The song stops halfway. <b>You sing the rest.</b>':'Player 2 plays the song and stops halfway. <b>You sing the rest.</b>'),[],0);
  const btn=(t,c,fn)=>{const b=document.createElement('button');b.textContent=t;b.className=c;b.onclick=fn;f.appendChild(b);return b};
  const judge=()=>{if(f.querySelector('.judge'))return;const p=document.createElement('p');p.className='judge';p.innerHTML='<b>Player 2, how was it?</b>';f.appendChild(p);btn('He ruined it','',()=>{stopClip();done(0)});btn('He got it right','alt',()=>{stopClip();done(1)})};
  if(!s.file)return judge();
