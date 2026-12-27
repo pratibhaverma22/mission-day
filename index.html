@@ -4016,11 +4016,9 @@ return(parent,scale,x,y,z,turn,riders)=>{if(!kit)build();const k=kit,g=new THREE
 <script>/* The city: City.drive(spot,done,ride) is the drive to her house. ride 0 = i20, 1 = Access.
    ROUTE is the way there (x,z corners). BOARDS are the billboards along it. */
 const City=(()=>{
-let scene,cam,sun,car,cars2,wheel,her,beam,arrow,sign,target=null,done=null,ride=0,leg=0,hop=0,traffic=[],boxes=[],evade=0,grace=0,keys={},last=0,talkAt=0,built=false;
+let scene,cam,sun,car,cars2,wheel,her,beam,arrow,sign,target=null,done=null,ride=0,leg=0,hop=0,traffic=[],boxes=[],evade=0,grace=0,keys={},last=0,built=false;
 const P={x:0,z:-30,h:0,v:0},T=14,ROADS=[-112,-56,0,56,112];
 const ROUTE=[[0,56],[-112,56],[-112,112],[112,112],[112,-84]];
-const BANTER=['Dheere chala, main waise bhi ready nahi hu.','Kaha tak pahuncha?','Traffic hai kya? Accha hai, mujhe time chahiye.','Bas 2 minute. Pakka.','Horn mat baja, main sun nahi sakti.','Kya pehnu? Jaldi bata.','Raste mein kuch khaya toh dekh lena.','Nikal rahi hu. Matlab almost.'];
-const RIDER=['Helmet pehna na?','Mera helmet bhi laya na?'];
 /* big text, small text, colours, x, z, driver's heading, kind (0 = roadside, 1 = over the road) */
 const N=0,WEST=-Math.PI/2,EAST=Math.PI/2,S=Math.PI;
 const BOARDS=[
@@ -4110,7 +4108,7 @@ function build(){
  addEventListener('keydown',e=>{if(map[e.key]&&$('drive').style.display==='block'){keys[map[e.key]]=1;e.preventDefault()}});addEventListener('keyup',e=>{if(map[e.key])keys[map[e.key]]=0});
  document.querySelectorAll('[data-k]').forEach(b=>{const k=b.dataset.k;b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);keys[k]=1};b.onpointerup=b.onpointercancel=b.onlostpointercapture=()=>keys[k]=0;b.oncontextmenu=e=>e.preventDefault()})}
 const hit=(x,z)=>Math.abs(x)>124||Math.abs(z)>124||boxes.some(b=>x>b[0]&&x<b[1]&&z>b[2]&&z<b[3]);
-function open(){App.show('drive');keys={};P.v=0;last=0;talkAt=performance.now()+3500;App.loop(loop)}
+function open(){App.show('drive');keys={};P.v=0;last=0;App.loop(loop)}
 function start(){Object.assign(P,{x:0,z:-30,h:0,v:0,t:0,said:0});cam&&cam.position.set(0,8,-44)}
 function drive(spot,cb,kind){
  if(!built){build();start()}
@@ -4148,7 +4146,6 @@ function loop(now){
   beam.rotation.y+=d;obj='Go to <b>'+target.name+'</b> · '+Math.round(dist)+' m';
  }
  Sound.drive(P.v);
- if(now>talkAt){talkAt=now+9500;const L=ride?[RIDER[0],...BANTER.slice(0,3),RIDER[1],...BANTER.slice(3)]:BANTER;App.subtitle('Prabhs',L[P.said++%L.length])}
  $('obj').innerHTML=obj;$('speed').textContent=Math.round(Math.abs(P.v)*3.2);
  const m=$('map').getContext('2d'),q=.52;m.fillStyle='#14081fdd';m.fillRect(0,0,140,140);
  m.save();m.translate(70,70);m.rotate(P.h-Math.PI);m.translate(P.x*q,P.z*q);
@@ -4368,10 +4365,10 @@ async function songs(){
  Sound.music(true);S.perfect=!bad;
  if(bad){sfx('fail');await panel('<h1>Mission<br>Failed</h1><div class="tag">'+bad+' song'+(bad>1?'s':'')+' ruined. As expected.</div>',['Accept punishment'])}
  else{meter(10);await flash('All '+SONGS.length+'<br>right?!','Who are you and where is Prats?');
-  await panel(head('PERFECT SCORE','Punishment reversed','You survived. Now <b>Player 2</b> has to plan the next activity.'),['Give the phone to Player 2'])}}
+  await panel(head('PERFECT SCORE','Your prize','No punishment. You get the honour of <b>planning what we do next</b>.'),['Okay, I will plan'])}}
 async function activity(){
- cityWalk();const p=S.perfect,who=p?'Prabhs':'Prats',T=p?'Player 2 owes you one':'Make it up to her';let first=true;
- for(;;){S.act=await ask(head('MISSION 3',first?T:'New plan','<b>'+who+'</b>, come up with one activity you can both do. All by yourself. No help from '+(p?'Prats':'Prabhs')+'.'),'What are we doing?','Lock it in');first=false;
+ cityWalk();const T=S.perfect?'You are the planner':'Make it up to her';let first=true;
+ for(;;){S.act=await ask(head('MISSION 3',first?T:'New plan','<b>Prats</b>, you decide what we do next. One activity for both of us, planned all by yourself.<br><b>Asking Player 2 what to do is not allowed.</b>'),'What are we doing?','Lock it in');first=false;
   const d=document.createElement('div');d.textContent=S.act;
   if(!await panel(head('MISSION 3','Now go do it','The plan: <b>'+d.innerHTML+'</b><br>Go there, finish it, then give the phone to Player 2.'),['Player 2: activity done','Change the plan']))break}
  meter(15);await flash('Okay,<br>that was cute','Mission passed')}
