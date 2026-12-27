@@ -4209,19 +4209,20 @@ function scooter(){const g=new THREE.Group();scene.add(g);
 <script>// ===== EASY TO CHANGE =====
 /* file: the clip in the songs folder. stop: seconds before it cuts. With no file, Player 2 plays the song. */
 const SONGS=[{name:'Dandelions',file:'',stop:12},{name:'Song 2',file:'',stop:12},{name:'Song 3',file:'',stop:12}];
+/* a: number of the right option (first is 0). h: hint, or a list of hints. type: a typed answer that must match every pattern */
 const QUIZ=[
- {q:"How many times have you sent me 'Good morning sunshine'?",o:['64','164','364','1000+'],a:2,h:'Almost a whole year of mornings.'},
- {q:'When Prabhs says "5 min", how long is it?',o:['5 min','10 min','15 min or more'],a:2,h:'You found out today.'},
- {q:"What did I first call the name 'PRABHS'?",o:['Cute','Cringe','Iconic','Perfect'],a:1,h:'I was NOT impressed.'},
- {q:'What is our anniversary date?',o:['12 December','21 December','27 December','31 December'],a:1,h:'Think carefully. This one matters.'},
- {q:"Who says 'bebu' more?",o:['Prabhs','Prats','Exactly equal'],a:1,h:"It isn't even close."},
- {q:'Official Player 2 pronunciation:',o:['Chicken','Chikkan'],a:1,h:'Think of how I say it.'},
- {q:'You texted "Nikli kya?" today. What did she say?',o:['Haan, 5 min','Nahi, abhi tak nahi','Raste mein hu'],a:1,h:'It was not good news.'},
- {q:'What time were we supposed to meet today?',o:['11 baje','12 baje','1 baje'],a:1,h:'You complained about it.'},
- {q:'She says "I\'m fine". What does it mean?',o:['She is fine','She is not fine','Ask again in 5 min'],a:1,h:'Never trust the full stop.'},
- {q:'Whose idea was McD today?',o:['Prats','Prabhs','Nobody knows'],a:1,h:'Who was hungry?'},
- {q:'Who is always right?',o:['Prabhs','Prats'],a:0,run:1,h:'Try the other one. I dare you.'},
- {q:'How much do you love me?',o:['100%','1000%','There is no number for it'],a:2,h:'Maths will not help you.'}
+ {q:'What was the very first message I sent you in our chat?',o:['Hi','Bro','Kaun?','Good morning'],a:1,h:'So romantic. Not.'},
+ {q:'You texted me "Goa sort lag raha hai". What budget did you promise?',o:['5k','10k','15k','25k'],a:2,h:'I told you to chup reh.'},
+ {q:'What is my favourite chocolate? You said "okay noted".',o:['Fruit & Nut','Roasted Almond','Oreo','Plain'],a:1,h:'Fruit & Nut is only second.'},
+ {q:'You gave me a rose at Nerul station. You were late. What was I eating?',o:['Momos','Pani puri','Manchurian','Vada pav'],a:2,h:'You know I like Chinese.'},
+ {q:'Which language did we plan to learn together, and then forget?',o:['Korean','Japanese','French','Spanish'],a:1,h:'Sushi. Mizu. Gohan.'},
+ {q:'I said I will be a flower in my next life. What did you say you will be?',o:['The gardener','A butterfly','A bee','The pot'],a:2,h:'Bzzz.'},
+ {q:'One night in March I called you, so happy. What had I done for the first time in my life?',o:['Made round rotis','Rode a cycle','Drove a car','Finished a book'],a:1,h:'Two wheels. No engine.'},
+ {q:'I showed you my first time with a bindi. What did you say?',o:['Cutu lag rahi hai','Kaun hai ye?','Nice','Seen, no reply'],a:0,h:'You call me this all the time.'},
+ {q:'Before our first trip as a couple, what was my excitometer at?',o:['50%','75%','90%','100%'],a:1,h:'Excited, but also very tired.'},
+ {q:'Where have we been planning to go and play for ages?',o:['Bowling alley','Arcade','Water park','Karaoke'],a:1,h:'You said "kabse soch rahe hai hum".'},
+ {q:'Who are the two other women in my life that you love a lot?',type:[/sam/i,/ra+i?ch|re+ch/i],h:['Two names. Both English.','They are always together.','One starts with S, the other with R.','Still stuck? Ask Player 2 very nicely.']},
+ {q:'Who is always right?',o:['Prabhs','Prats'],a:0,run:1,h:'Try the other one. I dare you.'}
 ];
 const RIDDLE='I am not a building, but I have the best view in town.<br>I never speak, but I heard what you told her first.<br>Climb up to me before the sun goes down.<br><b>Where am I?</b>';
 const RIDDLE_HINTS=['You have to go up to reach it.','You were very nervous there.','It starts with a P.'];
@@ -4371,9 +4372,13 @@ async function quiz(){
  for(let n=0;n<QUIZ.length;n++){const Q=QUIZ[n];
   const r=await input(done=>{const f=drawPanel(head('QUESTION '+(n+1)+' OF '+QUIZ.length,'','<b>'+Q.q+'</b>'),[],0);let missed=false;
    const add=(t,c,fn)=>{const b=document.createElement('button');b.textContent=t;b.className=c;b.onclick=fn;f.appendChild(b);return b};
-   Q.o.forEach((o,k)=>{const b=add(o,'alt',()=>{if(k===Q.a)done(missed?1:2);else{missed=true;b.disabled=true;toast('Wrong. Try again.');Sound.fail()}});
+   let hints=0;
+   if(Q.type){const i=document.createElement('input');i.maxLength=80;i.autocomplete='off';i.placeholder='Type both names';f.appendChild(i);
+    const ok=()=>{const n=Q.type.filter(t=>t.test(i.value)).length;if(n===Q.type.length)done(missed?1:2);else{missed=true;toast(!i.value.trim()?'Type something first':n?'One is right. Who is the other?':'Wrong. Careful, Prats.');Sound.fail()}};
+    i.onkeydown=e=>{if(e.key==='Enter')ok()};add('Lock it in','',ok)}
+   (Q.o||[]).forEach((o,k)=>{const b=add(o,'alt',()=>{if(k===Q.a)done(missed?1:2);else{missed=true;b.disabled=true;toast('Wrong. Try again.');Sound.fail()}});
     if(Q.run&&k!==Q.a){const run=e=>{e.preventDefault();b.style.transform='translate('+(Math.random()*120-60)+'px,'+(Math.random()*90-60)+'px) scale(.6)';toast('Nice try')};b.onpointerdown=b.onmouseenter=run;b.onclick=e=>e.preventDefault()}});
-   const row=document.createElement('div');row.className='two';f.appendChild(row);row.append(add('Hint','gold',()=>toast(Q.h)),add('Skip question','alt',()=>done(0)))});
+   const row=document.createElement('div');row.className='two';f.appendChild(row);row.append(add('Hint','gold',()=>toast([].concat(Q.h)[hints++%[].concat(Q.h).length])),add('Skip question','alt',()=>done(0)))});
   if(r===2)meter(3);else sfx('coin')}
  await flash('Exam<br>survived','Mission passed')}
 async function riddle(){
